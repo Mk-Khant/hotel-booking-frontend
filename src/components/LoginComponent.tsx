@@ -1,27 +1,28 @@
 import { useState } from "react";
-import { login, setLoggedInUserName, setLoggedInUserRole, setToken } from "../service/AuthService";
+import type { FormEvent } from "react";
+import { login, saveLogin } from "../service/AuthService";
 import { useNavigate } from "react-router";
 
 export default function LoginComponent() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const navigator = useNavigate();
 
-  const loginHandler = (e) => {
+  const loginHandler = (e: FormEvent) => {
     e.preventDefault();
+    setError("");
     login(username, password)
       .then((res) => {
-        console.log("Login successful:", res.data);
-        const token = 'Basic ' + btoa(username + ':' + password);
-        setToken(token);
-        setLoggedInUserName(username);
-        setLoggedInUserRole(res.data);
+        // res.data = { token, tokenType, username, roles }
+        saveLogin(res.data);
         navigator("/");
         window.location.reload();
       })
       .catch((err) => {
         console.error("Login failed:", err);
+        setError(err.response?.data?.message ?? "Login failed. Please try again.");
       });
   };
 
@@ -30,6 +31,11 @@ export default function LoginComponent() {
       <div className="card w-full max-w-md bg-base-100 shadow-2xl rounded-xl p-8">
         <h2 className="text-2xl font-bold text-center mb-6">Welcome Cloudy Hotel</h2>
         <form className="space-y-5" onSubmit={loginHandler}>
+          {error && (
+            <div role="alert" className="alert alert-error">
+              <span>{error}</span>
+            </div>
+          )}
           <div className="form-control">
             <label htmlFor="username" className="label pb-1">
               <span className="label-text font-medium text-base pb-1">Username</span>

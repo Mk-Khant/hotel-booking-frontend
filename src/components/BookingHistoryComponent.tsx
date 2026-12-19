@@ -1,43 +1,51 @@
 import { useEffect, useState } from "react";
-import { isAdmin } from "../service/AuthService";
+import { isAdmin, isReceptionist } from "../service/AuthService";
 import type { BookingDto } from "../model/booking.dto";
 import { deleteBookingApiCall, getAllBookingsApiCall, updateBookingStatusApiCall } from "../service/BookingService";
 
 export default function BookingHistoryComponent() {
   const [bookingDetails, setBookingDetails] = useState<BookingDto[]>([]);
 
-  useEffect(() => {
-  getAllBookingsApiCall()
-    .then((res) =>
-      setBookingDetails(
-        res.data.map((booking) => ({ ...booking, status: booking.status || "Pending" }))
-      )
-    )
-    .catch((err) => console.error(err));
-}, []); 
+  // ADMIN နဲ့ RECEPTIONIST က Approve လုပ်ခွင့်ရှိ၊ ADMIN ပဲ Delete လုပ်ခွင့်ရှိ
+  // ADMIN and RECEPTIONIST may approve; only ADMIN may delete
+  const canApprove = isAdmin() || isReceptionist();
+  const canDelete = isAdmin();
 
-  const beAdmin = isAdmin();
-
-  const approvedHandler = (id) => {
-  console.log(`Attempting to approve booking with ID: ${id}`);
-  updateBookingStatusApiCall(String(id), "Approved")
-    .then((response) => {
-      console.log(`API Response:`, response.data);
-      getAllBookingsApiCall()
-        .then((res) =>
-          setBookingDetails(
-            res.data.map((booking) => ({ ...booking, status: booking.status || "Pending" }))
-          )
+  const loadBookings = () =>
+    getAllBookingsApiCall()
+      .then((res) =>
+        setBookingDetails(
+          res.data.map((booking: BookingDto) => ({ ...booking, status: booking.status || "Pending" }))
         )
-        .catch((err) => console.error("Error refreshing bookings:", err));
-      console.log(`Booking with ID: ${id} approved`);
-    })
-    .catch((err) => {
-      console.error("Error approving booking:", err);
-      alert("Failed to approve booking. Please try again.");
-    });
-};
- 
+      )
+      .catch((err) => console.error("Error loading bookings:", err));
+
+  useEffect(() => {
+    loadBookings();
+  }, []);
+
+  const approvedHandler = (id?: number) => {
+    if (id === undefined) return;
+    updateBookingStatusApiCall(String(id), "Approved")
+      .then(() => loadBookings())
+      .catch((err) => {
+        console.error("Error approving booking:", err);
+        alert("Failed to approve booking. Please try again.");
+      });
+  };
+
+  const deleteHandler = (id?: number) => {
+    if (id === undefined) return;
+    if (!window.confirm("Are you sure you want to delete this booking?")) {
+      return;
+    }
+    deleteBookingApiCall(String(id))
+      .then(() => loadBookings())
+      .catch((err) => {
+        console.error("Error deleting booking:", err);
+        alert("Failed to delete booking.");
+      });
+  };
 
   return (
     <div className="w-full p-4">
@@ -73,102 +81,66 @@ export default function BookingHistoryComponent() {
                   </div>
                   <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-gray-500">
-                        Booking ID
-                      </p>
+                      <p className="text-sm font-semibold text-gray-500">Booking ID</p>
                       <p className="text-lg font-medium">{booking.bookingId}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-gray-500">
-                        Customer
-                      </p>
-                      <p className="text-lg font-medium">
-                        {booking.customerName}
-                      </p>
+                      <p className="text-sm font-semibold text-gray-500">Customer</p>
+                      <p className="text-lg font-medium">{booking.customerName}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-gray-500">
-                        Room
-                      </p>
+                      <p className="text-sm font-semibold text-gray-500">Room</p>
                       <p className="text-lg font-medium">{booking.roomName}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-gray-500">
-                        Check-In
-                      </p>
+                      <p className="text-sm font-semibold text-gray-500">Check-In</p>
                       <p className="text-lg font-medium">
-                        {new Date(booking.checkInDate).toLocaleDateString(
-                          "en-US",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          }
-                        )}
+                        {new Date(booking.checkInDate).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-gray-500">
-                        Check-Out
-                      </p>
+                      <p className="text-sm font-semibold text-gray-500">Check-Out</p>
                       <p className="text-lg font-medium">
-                        {new Date(booking.checkOutDate).toLocaleDateString(
-                          "en-US",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          }
-                        )}
+                        {new Date(booking.checkOutDate).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-gray-500">
-                        Status
-                      </p>
+                      <p className="text-sm font-semibold text-gray-500">Status</p>
                       <span
                         className={`badge badge-sm ${
-                          booking.status === "Approved"
-                            ? "badge-success"
-                            : "badge-warning"
+                          booking.status === "Approved" ? "badge-success" : "badge-warning"
                         }`}
                       >
                         {booking.status}
                       </span>
                     </div>
                   </div>
-                  {beAdmin && (
+                  {(canApprove || canDelete) && (
                     <div className="flex sm:flex-col gap-2 sm:items-end">
-                      <button
-                        className="btn btn-sm btn-primary font-medium hover:bg-primary-focus transition-colors duration-200 w-24"
-                        onClick={() => approvedHandler(booking.bookingId)}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        className="btn btn-sm btn-outline btn-error font-medium hover:bg-primary-focus transition-colors duration-200 w-24"
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              "Are you sure you want to delete this room?"
-                            )
-                          ) {
-                            deleteBookingApiCall(String( booking.bookingId))
-                              .then(() => {
-                                console.log(`Booking ${booking.bookingId} deleted`);
-                                getAllBookingsApiCall()
-                                  .then((res) => setBookingDetails(res.data))
-                                  .catch((err) => console.error(err));
-                              })
-                              .catch((err) => {
-                                console.error("Error deleting booking:", err);
-                                alert("Failed to delete booking.");
-                              });
-                          }
-                        }}
-                      >
-                        Delete
-                      </button>
+                      {canApprove && (
+                        <button
+                          className="btn btn-sm btn-primary font-medium hover:bg-primary-focus transition-colors duration-200 w-24"
+                          onClick={() => approvedHandler(booking.bookingId)}
+                        >
+                          Approve
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button
+                          className="btn btn-sm btn-outline btn-error font-medium hover:bg-primary-focus transition-colors duration-200 w-24"
+                          onClick={() => deleteHandler(booking.bookingId)}
+                        >
+                          Delete
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

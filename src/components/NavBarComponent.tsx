@@ -1,6 +1,6 @@
 import { GrCloud } from "react-icons/gr";
 import { Link, useNavigate } from "react-router-dom";
-import { isAdmin, isLoggedIn } from "../service/AuthService";
+import { clearLogin, isAdmin, isLoggedIn } from "../service/AuthService";
 
 export default function NavBarComponent() {
   const beLogin = isLoggedIn();
@@ -8,8 +8,7 @@ export default function NavBarComponent() {
   const navigator = useNavigate();
 
   const logoutHandler = () => {
-    localStorage.clear();
-    sessionStorage.clear();
+    clearLogin();
     navigator("/login");
     window.location.reload();
   };
