@@ -1,4 +1,6 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
 import type { RegisterDto } from "../model/register.dto";
 import { register } from "../service/AuthService";
 import { useNavigate } from "react-router";
@@ -11,48 +13,45 @@ export default function RegisterComponent() {
   const [errorMsg, setErrorMsg] = useState("");
   const navigator = useNavigate();
 
-  const registerHandler = (e) => {
+  const registerHandler = (e: FormEvent) => {
     e.preventDefault();
-    console.log("Registering user:", {
-      username,
-      password,
-      email,
-      phoneNumber,
-    });
+    setErrorMsg("");
+    // Password ကို console ထဲ မထုတ်တော့ဘူး / the password is no longer logged to the console
     const registerDto: RegisterDto = {
       username,
       password,
       email,
       phoneNumber,
     };
-   register(registerDto)
-      .then(res => {
+    register(registerDto)
+      .then((res) => {
         console.log("Registration successful:", res.data);
         navigator("/login");
       })
-      .catch(err => {
-        console.error("Registration failed:", err.response.data.message);
-        setErrorMsg(err.response.data.message);
+      .catch((err) => {
+        console.error("Registration failed:", err);
+        setErrorMsg(err.response?.data?.message ?? "Registration failed. Please try again.");
       });
   };
 
+  const labelClass = "mb-2 block text-sm font-medium text-base-content/70";
+  const inputClass =
+    "input input-bordered w-full bg-base-100 border-white/15 focus:border-primary focus:outline-primary";
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-base-100 px-4">
-      <div className="card w-full max-w-md bg-gradient-to-br from-base-100 to-gray-50 shadow-md rounded-2xl p-6 border border-gray-100">
-        <h2 className="text-2xl font-semibold text-center mb-6 text-base-content">Create Account</h2>
-        <div className="flex">
-            {errorMsg && (
-                <div className="alert alert-error w-full text-white shadow-lg mb-4">
-                <div>
-                    <span>{errorMsg}</span>
-                </div>
-                </div>
-            )}
-        </div>
+    <div className="flex min-h-[70vh] items-center justify-center px-4 py-16">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-base-200 p-8 shadow-2xl">
+        <p className="text-center text-xs font-medium uppercase tracking-[0.3em] text-primary">Join us</p>
+        <h2 className="mb-8 mt-3 text-center font-display text-4xl font-semibold">Create account</h2>
         <form className="space-y-4" onSubmit={registerHandler}>
-          <div className="form-control">
-            <label htmlFor="username" className="label pb-1">
-              <span className="label-text font-medium text-sm text-gray-600">Username</span>
+          {errorMsg && (
+            <div role="alert" className="alert alert-error text-error-content">
+              <span>{errorMsg}</span>
+            </div>
+          )}
+          <div>
+            <label htmlFor="username" className={labelClass}>
+              Username
             </label>
             <input
               type="text"
@@ -60,13 +59,13 @@ export default function RegisterComponent() {
               value={username}
               placeholder="Enter your username"
               onChange={(e) => setUsername(e.target.value)}
-              className="input input-bordered w-full rounded-md border-gray-300 focus:ring-1 focus:ring-[#3b82f6] focus:border-[#3b82f6] hover:border-gray-400 transition-all duration-300"
+              className={inputClass}
               required
             />
           </div>
-          <div className="form-control">
-            <label htmlFor="password" className="label pb-1">
-              <span className="label-text font-medium text-sm text-gray-600">Password</span>
+          <div>
+            <label htmlFor="password" className={labelClass}>
+              Password
             </label>
             <input
               type="password"
@@ -74,13 +73,13 @@ export default function RegisterComponent() {
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="input input-bordered w-full rounded-md border-gray-300 focus:ring-1 focus:ring-[#3b82f6] focus:border-[#3b82f6] hover:border-gray-400 transition-all duration-300"
+              className={inputClass}
               required
             />
           </div>
-          <div className="form-control">
-            <label htmlFor="email" className="label pb-1">
-              <span className="label-text font-medium text-sm text-gray-600">Email</span>
+          <div>
+            <label htmlFor="email" className={labelClass}>
+              Email
             </label>
             <input
               type="email"
@@ -88,13 +87,13 @@ export default function RegisterComponent() {
               value={email}
               placeholder="Enter your email"
               onChange={(e) => setEmail(e.target.value)}
-              className="input input-bordered w-full rounded-md border-gray-300 focus:ring-1 focus:ring-[#3b82f6] focus:border-[#3b82f6] hover:border-gray-400 transition-all duration-300"
+              className={inputClass}
               required
             />
           </div>
-          <div className="form-control">
-            <label htmlFor="phoneNumber" className="label pb-1">
-              <span className="label-text font-medium text-sm text-gray-600">Phone Number</span>
+          <div>
+            <label htmlFor="phoneNumber" className={labelClass}>
+              Phone Number
             </label>
             <input
               type="tel"
@@ -102,19 +101,20 @@ export default function RegisterComponent() {
               value={phoneNumber}
               placeholder="Enter your phone number"
               onChange={(e) => setPhoneNumber(e.target.value)}
-              className="input input-bordered w-full rounded-md border-gray-300 focus:ring-1 focus:ring-[#3b82f6] focus:border-[#3b82f6] hover:border-gray-400 transition-all duration-300"
+              className={inputClass}
               required
             />
           </div>
-          <div className="form-control mt-6">
-            <button
-              type="submit"
-              className="btn btn-lg w-full rounded-md bg-[#3b82f6] text-white hover:bg-[#2563eb] shadow-md transition"
-            >
-              Register
-            </button>
-          </div>
+          <button type="submit" className="btn btn-primary btn-lg mt-4 w-full rounded-full">
+            Register
+          </button>
         </form>
+        <p className="mt-6 text-center text-sm text-base-content/60">
+          Already have an account?{" "}
+          <Link to="/login" className="text-primary hover:underline">
+            Sign in
+          </Link>
+        </p>
       </div>
     </div>
   );

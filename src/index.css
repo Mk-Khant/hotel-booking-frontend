@@ -1,2 +1,47 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+/* Cloudy Hotel dark luxury theme: warm black, champagne gold, soft cream text */
+@plugin "daisyui/theme" {
+  name: "cloudy";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #0f0e0d;
+  --color-base-200: #171513;
+  --color-base-300: #25221f;
+  --color-base-content: #efe7da;
+  --color-primary: #c9a96e;
+  --color-primary-content: #1a1408;
+  --color-secondary: #8c7b5a;
+  --color-secondary-content: #0f0e0d;
+  --color-accent: #d9c28f;
+  --color-accent-content: #1a1408;
+  --color-neutral: #25221f;
+  --color-neutral-content: #efe7da;
+  --color-info: #7aa7d9;
+  --color-info-content: #0b1622;
+  --color-success: #6fbf8e;
+  --color-success-content: #08150d;
+  --color-warning: #e0b04f;
+  --color-warning-content: #1a1204;
+  --color-error: #e26d5c;
+  --color-error-content: #1a0805;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}

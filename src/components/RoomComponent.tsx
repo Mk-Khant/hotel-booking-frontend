@@ -1,101 +1,92 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { useNavigate } from "react-router";
+import { LuSearch } from "react-icons/lu";
 import type { RoomDto } from "../model/room.dto";
 import { getAllRoomsApiCall, searchRoomsByNameApiCall } from "../service/RoomService";
+import RoomCard from "./RoomCard";
 
 export default function RoomComponent() {
-    const navigate = useNavigate();
-    const [roomDetails, setRoomDetails] = useState<RoomDto[]>([]);
-    const [searchQuery, setSearchQuery] = useState<string>(""); // Room name search query
+  const navigate = useNavigate();
+  const [roomDetails, setRoomDetails] = useState<RoomDto[]>([]);
+  const [searchQuery, setSearchQuery] = useState<string>(""); // Room name search query
 
-    useEffect(() => {
-        fetchRooms();
-    }, []);
+  useEffect(() => {
+    fetchRooms();
+  }, []);
 
-    const fetchRooms = async () => {
-        try {
-            const res = await getAllRoomsApiCall();
-            setRoomDetails(res.data);
-        } catch (err) {
-            console.error("Error fetching rooms:", err);
-        }
-    };
+  const fetchRooms = async () => {
+    try {
+      const res = await getAllRoomsApiCall();
+      setRoomDetails(res.data);
+    } catch (err) {
+      console.error("Error fetching rooms:", err);
+    }
+  };
 
-    const handleSearch = async () => {
-        if (searchQuery.trim()) {
-            try {
-                const res = await searchRoomsByNameApiCall(searchQuery);
-                setRoomDetails(res.data);
-            } catch (err) {
-                console.error("Error searching rooms:", err);
-                setRoomDetails([]); 
-            }
-        } else {
-            fetchRooms(); 
-        }
-    };
+  const handleSearch = async () => {
+    if (searchQuery.trim()) {
+      try {
+        const res = await searchRoomsByNameApiCall(searchQuery);
+        setRoomDetails(res.data);
+      } catch (err) {
+        console.error("Error searching rooms:", err);
+        setRoomDetails([]);
+      }
+    } else {
+      fetchRooms();
+    }
+  };
 
-    const bookingHandler = (roomId?: number) => {
-        console.log("Navigating to booking with roomId:", roomId);
-        navigate(`/booking/${roomId}`);
-    };
+  const submitHandler = (e: FormEvent) => {
+    e.preventDefault();
+    handleSearch();
+  };
 
-    return (
-        <form onSubmit={(e) => { e.preventDefault(); handleSearch(); }}>
-            <div className="container mx-auto p-6">
-                <div className="text-center mb-6">
-                    <h2 className="text-3xl font-extrabold text-center text-[#3b82f6] mb-8 tracking-tight">All Rooms</h2>
-                    <div className="mt-4 flex justify-center items-center space-x-4">
-                        <input
-                            type="text"
-                            className="input input-bordered w-48"
-                            placeholder="Enter Room Name"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        <button
-                            type="submit"
-                            className="btn bg-[#3b82f6] text-white"
-                        >
-                            Search Rooms
-                        </button>
-                    </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {roomDetails && roomDetails.length > 0 ? (
-                        roomDetails.map((room) => (
-                            <div
-                                key={room.roomId}
-                                className="bg-white rounded-xl shadow-lg flex flex-col md:flex-row"
-                            >
-                                <img
-                                    src={`data:image/jpeg;base64,${room.imageBase64}`}
-                                    alt={room.roomName}
-                                    className="md:w-48 w-full h-40 object-cover"
-                                />
-                                <div className="p-6 flex flex-col justify-between flex-1">
-                                    <div>
-                                        <h3 className="text-xl font-semibold text-teal-700 mb-2">{room.roomName}</h3>
-                                        <p className="text-gray-700 mb-1">
-                                            <span className="font-medium">Price:</span> ${room.fees}/night
-                                        </p>
-                                        <p className="text-gray-500 text-sm mb-4">{room.roomDescription}</p>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        className="mt-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 overflow-hidden transition-transform hover:scale-105 text-white rounded shadow"
-                                        onClick={() => bookingHandler(room.roomId)}
-                                    >
-                                        View / Book Now
-                                    </button>
-                                </div>
-                            </div>
-                        ))
-                    ) : (
-                        <div className="text-center col-span-2 text-gray-500">No rooms available</div>
-                    )}
-                </div>
-            </div>
-        </form>
-    );
+  const bookingHandler = (roomId?: number) => {
+    navigate(`/booking/${roomId}`);
+  };
+
+  return (
+    <div>
+      {/* Page header */}
+      <section className="border-b border-white/10 bg-base-200">
+        <div className="mx-auto max-w-6xl px-6 py-16 text-center">
+          <p className="text-xs font-medium uppercase tracking-[0.3em] text-primary">Rooms &amp; suites</p>
+          <h1 className="mt-3 font-display text-5xl font-semibold md:text-6xl">Find your room</h1>
+          <form
+            onSubmit={submitHandler}
+            className="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-full border border-white/10 bg-base-100 p-2 pl-6"
+          >
+            <LuSearch className="text-base-content/40" />
+            <input
+              type="text"
+              className="w-full bg-transparent text-sm outline-none placeholder:text-base-content/30"
+              placeholder="Search by room name"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <button type="submit" className="btn btn-primary btn-sm h-10 rounded-full px-6">
+              Search
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* Room grid */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        {roomDetails && roomDetails.length > 0 ? (
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {roomDetails.map((room) => (
+              <RoomCard key={room.roomId} room={room} onBook={bookingHandler} />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl border border-dashed border-white/15 py-16 text-center text-base-content/50">
+            No rooms available
+          </p>
+        )}
+      </section>
+    </div>
+  );
 }
