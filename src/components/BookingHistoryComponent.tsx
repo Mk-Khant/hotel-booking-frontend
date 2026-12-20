@@ -1,12 +1,23 @@
 import { useEffect, useState } from "react";
 import { isAdmin, isReceptionist } from "../service/AuthService";
 import type { BookingDto } from "../model/booking.dto";
+import ConfirmDialog from "./ConfirmDialog";
+import ErrorBanner from "./ErrorBanner";
+import { getErrorMessage } from "../service/ErrorUtil";
 import { deleteBookingApiCall, getAllBookingsApiCall, updateBookingStatusApiCall } from "../service/BookingService";
 
 export default function BookingHistoryComponent() {
   const [bookingDetails, setBookingDetails] = useState<BookingDto[]>([]);
   // E-Receipt ကို ပုံကြီးနဲ့ကြည့်ဖို့ (the receipt shown in the big preview window)
   const [preview, setPreview] = useState<BookingDto | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<{
+    title: string;
+    message: string;
+    confirmText: string;
+    tone: "warning" | "error";
+    run: () => void;
+  } | null>(null);
 
   // ADMIN နဲ့ RECEPTIONIST က Approve လုပ်ခွင့်ရှိ၊ ADMIN ပဲ Delete လုပ်ခွင့်ရှိ
   // ADMIN and RECEPTIONIST may approve; only ADMIN may delete
@@ -17,7 +28,7 @@ export default function BookingHistoryComponent() {
     getAllBookingsApiCall()
       .then((res) =>
         setBookingDetails(
-          res.data.map((booking: BookingDto) => ({ ...booking, status: booking.status || "Pending" }))
+          res.data.map((booking: BookingDto) => ({ ...booking, status: booking.status || "PENDING" }))
         )
       )
       .catch((err) => console.error("Error loading bookings:", err));
@@ -42,27 +53,49 @@ export default function BookingHistoryComponent() {
     window.open(url, "_blank");
   };
 
-  const approvedHandler = (id?: number) => {
-    if (id === undefined) return;
-    updateBookingStatusApiCall(String(id), "Approved")
+  // APPROVED ဒါမှမဟုတ် REJECTED ပေး (staff decides: APPROVED or REJECTED)
+  const decide = (id: number, status: "APPROVED" | "REJECTED") => {
+    setError(null);
+    updateBookingStatusApiCall(String(id), status)
       .then(() => loadBookings())
       .catch((err) => {
-        console.error("Error approving booking:", err);
-        alert("Failed to approve booking. Please try again.");
+        console.error("Error updating booking:", err);
+        setError(getErrorMessage(err, "Failed to update the booking. Please try again."));
+        loadBookings();
       });
   };
 
-  const deleteHandler = (id?: number) => {
-    if (id === undefined) return;
-    if (!window.confirm("Are you sure you want to delete this booking?")) {
-      return;
-    }
+  const remove = (id: number) => {
+    setError(null);
     deleteBookingApiCall(String(id))
       .then(() => loadBookings())
       .catch((err) => {
         console.error("Error deleting booking:", err);
-        alert("Failed to delete booking.");
+        setError(getErrorMessage(err, "Failed to delete booking."));
       });
+  };
+
+  // Reject / Delete မလုပ်ခင် မေးမယ့် dialog (themed confirm dialog)
+  const askReject = (id?: number) => {
+    if (id === undefined) return;
+    setConfirm({
+      title: "Reject this booking?",
+      message: `Booking #${id} will be rejected and the room will be released for other guests.`,
+      confirmText: "Reject booking",
+      tone: "warning",
+      run: () => decide(id, "REJECTED"),
+    });
+  };
+
+  const askDelete = (id?: number) => {
+    if (id === undefined) return;
+    setConfirm({
+      title: "Delete this booking?",
+      message: `Booking #${id} will be permanently deleted. This cannot be undone.`,
+      confirmText: "Delete booking",
+      tone: "error",
+      run: () => remove(id),
+    });
   };
 
   return (
@@ -71,6 +104,9 @@ export default function BookingHistoryComponent() {
         <h3 className="text-3xl font-extrabold text-primary mb-6 tracking-tight">
           Booking List
         </h3>
+        <div className="mb-4">
+          <ErrorBanner message={error} onClose={() => setError(null)} />
+        </div>
         {bookingDetails && bookingDetails.length > 0 ? (
           <div className="space-y-4">
             {bookingDetails.map((booking) => (
@@ -141,27 +177,39 @@ export default function BookingHistoryComponent() {
                       <p className="text-sm font-semibold text-gray-500">Status</p>
                       <span
                         className={`badge badge-sm ${
-                          booking.status === "Approved" ? "badge-success" : "badge-warning"
+                          booking.status === "APPROVED"
+                            ? "badge-success"
+                            : booking.status === "REJECTED"
+                            ? "badge-error"
+                            : "badge-warning"
                         }`}
                       >
-                        {booking.status}
+                        {booking.status.charAt(0) + booking.status.slice(1).toLowerCase()}
                       </span>
                     </div>
                   </div>
-                  {(canApprove || canDelete) && (
+                  {(canDelete || (canApprove && booking.status === "PENDING")) && (
                     <div className="flex sm:flex-col gap-2 sm:items-end">
-                      {canApprove && (
-                        <button
-                          className="btn btn-sm btn-primary font-medium hover:bg-primary-focus transition-colors duration-200 w-24"
-                          onClick={() => approvedHandler(booking.bookingId)}
-                        >
-                          Approve
-                        </button>
+                      {canApprove && booking.status === "PENDING" && (
+                        <>
+                          <button
+                            className="btn btn-sm btn-primary font-medium hover:bg-primary-focus transition-colors duration-200 w-24"
+                            onClick={() => booking.bookingId !== undefined && decide(booking.bookingId, "APPROVED")}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            className="btn btn-sm btn-outline btn-warning font-medium transition-colors duration-200 w-24"
+                            onClick={() => askReject(booking.bookingId)}
+                          >
+                            Reject
+                          </button>
+                        </>
                       )}
                       {canDelete && (
                         <button
                           className="btn btn-sm btn-outline btn-error font-medium hover:bg-primary-focus transition-colors duration-200 w-24"
-                          onClick={() => deleteHandler(booking.bookingId)}
+                          onClick={() => askDelete(booking.bookingId)}
                         >
                           Delete
                         </button>
@@ -178,6 +226,18 @@ export default function BookingHistoryComponent() {
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={confirm !== null}
+        title={confirm?.title ?? ""}
+        message={confirm?.message ?? ""}
+        confirmText={confirm?.confirmText}
+        tone={confirm?.tone}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          confirm?.run();
+          setConfirm(null);
+        }}
+      />
       {preview && preview.imageBase64 && (
         <div className="modal modal-open" role="dialog" aria-modal="true" onClick={() => setPreview(null)}>
           <div className="modal-box max-w-4xl bg-base-200" onClick={(e) => e.stopPropagation()}>

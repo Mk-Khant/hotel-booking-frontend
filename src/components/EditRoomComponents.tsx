@@ -1,5 +1,6 @@
 import { getErrorMessage } from "../service/ErrorUtil";
 import { useEffect, useState } from "react";
+import ErrorBanner from "./ErrorBanner";
 import { useNavigate, useParams } from "react-router-dom";
 import { getRoomByIdApiCall, updateRoomApiCall } from "../service/RoomService";
 import type { RoomDto } from "../model/room.dto";
@@ -14,6 +15,7 @@ export default function EditRoomComponents() {
     totalRooms: "10",
     image: null as File | null,
   });
+  const [error, setError] = useState<string | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   useEffect(() => {
@@ -58,12 +60,11 @@ export default function EditRoomComponents() {
     e.preventDefault();
 
     if (!formData.roomName || !formData.roomDescription || !formData.fees) {
-      alert(
-        "Please fill in all required fields (Room Name, Description, Fees)"
-      );
+      setError("Please fill in all required fields (Room Name, Description, Fees)");
       return;
     }
 
+    setError(null);
     const data = new FormData();
     data.append("roomName", formData.roomName);
     data.append("roomDescription", formData.roomDescription);
@@ -78,7 +79,7 @@ export default function EditRoomComponents() {
       navigate("/admin-room");
     } catch (err) {
       console.error("Error updating room:", err);
-      alert(getErrorMessage(err, "Failed to update room. Please try again."));
+      setError(getErrorMessage(err, "Failed to update room. Please try again."));
     }
   };
 
@@ -175,6 +176,7 @@ export default function EditRoomComponents() {
                 accept="image/*"
               />
             </div>
+            <ErrorBanner message={error} onClose={() => setError(null)} />
             <div className="form-control mt-6">
               <button
                 type="submit"

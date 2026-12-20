@@ -3,11 +3,15 @@ import { getErrorMessage } from "../service/ErrorUtil";
 import { useNavigate } from "react-router-dom";
 import { createRoomApiCall, deleteRoomApiCall, getAllRoomsApiCall } from "../service/RoomService";
 import { useEffect, useState } from "react";
+import ConfirmDialog from "./ConfirmDialog";
+import ErrorBanner from "./ErrorBanner";
 import type { RoomDto } from "../model/room.dto";
 
 export default function CreateRoomComponents() {
   const navigate = useNavigate();
   const [roomDetails, setRoomDetails] = useState<RoomDto[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [roomToDelete, setRoomToDelete] = useState<RoomDto | null>(null);
   const [formData, setFormData] = useState({
     roomName: "",
     roomDescription: "",
@@ -38,10 +42,11 @@ export default function CreateRoomComponents() {
     e.preventDefault();
 
     if (!formData.roomName || !formData.roomDescription || !formData.fees) {
-      alert("Please fill in all required fields (Room Name, Description, Fees)");
+      setError("Please fill in all required fields (Room Name, Description, Fees)");
       return;
     }
 
+    setError(null);
     const data = new FormData();
     data.append("roomName", formData.roomName);
     data.append("roomDescription", formData.roomDescription);
@@ -67,12 +72,39 @@ export default function CreateRoomComponents() {
       })
       .catch((err) => {
         console.error("Error creating room:", err);
-        alert(getErrorMessage(err, "Failed to create room. Please try again."));
+        setError(getErrorMessage(err, "Failed to create room. Please try again."));
       });
   };
 
   return (
     <div className="container mx-auto py-8 px-4">
+      <div className="mb-4">
+        <ErrorBanner message={error} onClose={() => setError(null)} />
+      </div>
+      <ConfirmDialog
+        open={roomToDelete !== null}
+        title="Delete this room?"
+        message={`"${roomToDelete?.roomName ?? ""}" and all of its bookings will be permanently deleted.`}
+        confirmText="Delete room"
+        tone="error"
+        onCancel={() => setRoomToDelete(null)}
+        onConfirm={() => {
+          const room = roomToDelete;
+          setRoomToDelete(null);
+          if (!room) return;
+          setError(null);
+          deleteRoomApiCall(String(room.roomId))
+            .then(() =>
+              getAllRoomsApiCall()
+                .then((res) => setRoomDetails(res.data))
+                .catch((err) => console.error(err))
+            )
+            .catch((err) => {
+              console.error("Error deleting room:", err);
+              setError(getErrorMessage(err, "Failed to delete room."));
+            });
+        }}
+      />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <form onSubmit={roomCreateHandler}>
           <div className="card w-full bg-base-100 shadow-xl p-6">
@@ -212,21 +244,7 @@ export default function CreateRoomComponents() {
   </button>
   <button
     className="btn btn-sm btn-outline btn-error"
-    onClick={() => {
-      if (window.confirm("Are you sure you want to delete this room?")) {
-        deleteRoomApiCall(String(room.roomId))
-          .then(() => {
-            console.log(`Room ${room.roomId} deleted`);
-            getAllRoomsApiCall()
-              .then((res) => setRoomDetails(res.data))
-              .catch((err) => console.error(err));
-          })
-          .catch((err) => {
-            console.error("Error deleting room:", err);
-            alert("Failed to delete room.");
-          });
-      }
-    }}
+    onClick={() => setRoomToDelete(room)}
   >
     Delete
   </button>
