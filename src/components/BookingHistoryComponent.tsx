@@ -5,6 +5,8 @@ import { deleteBookingApiCall, getAllBookingsApiCall, updateBookingStatusApiCall
 
 export default function BookingHistoryComponent() {
   const [bookingDetails, setBookingDetails] = useState<BookingDto[]>([]);
+  // E-Receipt ကို ပုံကြီးနဲ့ကြည့်ဖို့ (the receipt shown in the big preview window)
+  const [preview, setPreview] = useState<BookingDto | null>(null);
 
   // ADMIN နဲ့ RECEPTIONIST က Approve လုပ်ခွင့်ရှိ၊ ADMIN ပဲ Delete လုပ်ခွင့်ရှိ
   // ADMIN and RECEPTIONIST may approve; only ADMIN may delete
@@ -23,6 +25,22 @@ export default function BookingHistoryComponent() {
   useEffect(() => {
     loadBookings();
   }, []);
+
+  // Esc နှိပ်ရင် ပိတ် (close the preview with Esc)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreview(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // ပုံကို tab အသစ်မှာ အရွယ်အစားအပြည့် ဖွင့် (open the image full size in a new tab)
+  const openFullSize = (base64: string) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
+    window.open(url, "_blank");
+  };
 
   const approvedHandler = (id?: number) => {
     if (id === undefined) return;
@@ -63,17 +81,24 @@ export default function BookingHistoryComponent() {
                 <div className="flex flex-col md:flex-row md:items-center gap-4">
                   <div className="flex-shrink-0">
                     {booking.imageBase64 ? (
-                      <img
-                        src={`data:image/jpeg;base64,${booking.imageBase64}`}
-                        alt={booking.roomName}
-                        className="h-16 w-16 object-cover rounded-md"
-                        onError={(e) => {
-                          e.currentTarget.src = "/fallback-image.jpg"; // Fallback image
-                        }}
-                      />
+                      <button
+                        type="button"
+                        className="group relative block h-16 w-16 overflow-hidden rounded-md border border-white/10"
+                        title="Click to view the receipt"
+                        onClick={() => setPreview(booking)}
+                      >
+                        <img
+                          src={`data:image/jpeg;base64,${booking.imageBase64}`}
+                          alt={`Receipt of booking ${booking.bookingId}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-[10px] font-semibold uppercase tracking-wide text-white opacity-0 transition-opacity group-hover:opacity-100">
+                          View
+                        </span>
+                      </button>
                     ) : (
-                      <div className="h-16 w-16 bg-gray-200 rounded-md flex items-center justify-center">
-                        <span className="text-gray-400 text-sm">
+                      <div className="h-16 w-16 bg-base-300 rounded-md flex items-center justify-center">
+                        <span className="text-base-content/50 text-xs text-center">
                           No Receipt
                         </span>
                       </div>
@@ -153,6 +178,38 @@ export default function BookingHistoryComponent() {
           </div>
         )}
       </div>
+      {preview && preview.imageBase64 && (
+        <div className="modal modal-open" role="dialog" aria-modal="true" onClick={() => setPreview(null)}>
+          <div className="modal-box max-w-4xl bg-base-200" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <h3 className="font-display text-2xl font-semibold text-primary">E-Receipt</h3>
+                <p className="text-sm text-base-content/70">
+                  Booking #{preview.bookingId} · {preview.customerName} · {preview.roomName}
+                </p>
+              </div>
+              <button className="btn btn-ghost btn-sm" onClick={() => setPreview(null)}>
+                ✕
+              </button>
+            </div>
+            <div className="flex max-h-[70vh] justify-center overflow-auto rounded-lg bg-black/40 p-2">
+              <img
+                src={`data:image/jpeg;base64,${preview.imageBase64}`}
+                alt={`Receipt of booking ${preview.bookingId}`}
+                className="h-auto max-w-full"
+              />
+            </div>
+            <div className="modal-action">
+              <button className="btn btn-outline btn-primary" onClick={() => openFullSize(preview.imageBase64)}>
+                Open full size
+              </button>
+              <button className="btn btn-primary" onClick={() => setPreview(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
