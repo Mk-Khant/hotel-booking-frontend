@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../service/ErrorUtil";
 
 import { useNavigate } from "react-router-dom";
 import { createRoomApiCall, deleteRoomApiCall, getAllRoomsApiCall } from "../service/RoomService";
@@ -11,6 +12,7 @@ export default function CreateRoomComponents() {
     roomName: "",
     roomDescription: "",
     fees: "",
+    totalRooms: "10",
     image: null as File | null,
   });
 
@@ -44,6 +46,7 @@ export default function CreateRoomComponents() {
     data.append("roomName", formData.roomName);
     data.append("roomDescription", formData.roomDescription);
     data.append("fees", formData.fees);
+    data.append("totalRooms", formData.totalRooms);
     if (formData.image) {
       data.append("imageBase64", formData.image);
     }
@@ -55,6 +58,7 @@ export default function CreateRoomComponents() {
           roomName: "",
           roomDescription: "",
           fees: "",
+          totalRooms: "10",
           image: null,
         });
         getAllRoomsApiCall()
@@ -63,7 +67,7 @@ export default function CreateRoomComponents() {
       })
       .catch((err) => {
         console.error("Error creating room:", err);
-        alert("Failed to create room. Please try again.");
+        alert(getErrorMessage(err, "Failed to create room. Please try again."));
       });
   };
 
@@ -121,6 +125,25 @@ export default function CreateRoomComponents() {
                 </div>
                 <div className="form-control">
                   <label className="label">
+                    <span className="label-text font-semibold">Number of rooms</span>
+                  </label>
+                  <input
+                    type="number"
+                    name="totalRooms"
+                    value={formData.totalRooms}
+                    onChange={handleInputChange}
+                    placeholder="e.g. 10"
+                    className="input input-bordered w-full focus:input-primary"
+                    required
+                    min="1"
+                    step="1"
+                  />
+                  <p className="mt-1 text-xs opacity-60">
+                    How many rooms of this type the hotel has
+                  </p>
+                </div>
+                <div className="form-control">
+                  <label className="label">
                     <span className="label-text font-semibold">Image</span>
                   </label>
                   <input
@@ -157,6 +180,7 @@ export default function CreateRoomComponents() {
                     <th>Room Name</th>
                     <th>Room Description</th>
                     <th>Fees</th>
+                    <th>Rooms</th>
                     <th>Image</th>
                     <th>Action</th>
                   </tr>
@@ -169,6 +193,7 @@ export default function CreateRoomComponents() {
                         <td>{room.roomName}</td>
                         <td>{room.roomDescription}</td>
                         <td>{`$${room.fees}`}</td>
+                        <td>{room.totalRooms}</td>
                         <td>
                           {room.imageBase64 && (
                             <img
@@ -210,7 +235,7 @@ export default function CreateRoomComponents() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="text-center">
+                      <td colSpan={7} className="text-center">
                         No rooms available
                       </td>
                     </tr>

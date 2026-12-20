@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../service/ErrorUtil";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getRoomByIdApiCall, updateRoomApiCall } from "../service/RoomService";
@@ -10,6 +11,7 @@ export default function EditRoomComponents() {
     roomName: "",
     roomDescription: "",
     fees: "",
+    totalRooms: "10",
     image: null as File | null,
   });
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -23,9 +25,10 @@ export default function EditRoomComponents() {
             roomName: room.roomName || "",
             roomDescription: room.roomDescription || "",
             fees: room.fees ? String(room.fees) : "",
+            totalRooms: room.totalRooms ? String(room.totalRooms) : "10",
             image: null,
           });
-          setImagePreview(room.imageBase64 || null);
+          setImagePreview(room.imageBase64 ? `data:image/jpeg;base64,${room.imageBase64}` : null);
         })
         .catch((err) => {
           console.error("Error fetching room:", err);
@@ -64,7 +67,8 @@ export default function EditRoomComponents() {
     const data = new FormData();
     data.append("roomName", formData.roomName);
     data.append("roomDescription", formData.roomDescription);
-    data.append("fees", String(formData.fees)); 
+    data.append("fees", String(formData.fees));
+    data.append("totalRooms", formData.totalRooms);
     if (formData.image) {
       data.append("imageBase64", formData.image); 
     }
@@ -74,13 +78,13 @@ export default function EditRoomComponents() {
       navigate("/admin-room");
     } catch (err) {
       console.error("Error updating room:", err);
-      alert("Failed to update room. Please try again.");
+      alert(getErrorMessage(err, "Failed to update room. Please try again."));
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="card w-full max-w-md bg-base-100 shadow-xl p-6">
+    <div className="flex items-center justify-center min-h-screen bg-base-100 py-10">
+      <div className="card w-full max-w-md bg-base-200 shadow-xl p-6">
         <div className="card-body">
           <h2 className="card-title text-2xl font-bold mb-4 text-primary">
             Edit Room #{id}
@@ -129,6 +133,25 @@ export default function EditRoomComponents() {
                 required
                 min="0"
               />
+            </div>
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text font-semibold">Number of rooms</span>
+              </label>
+              <input
+                type="number"
+                name="totalRooms"
+                value={formData.totalRooms}
+                onChange={handleInputChange}
+                placeholder="e.g. 10"
+                className="input input-bordered w-full focus:input-primary"
+                required
+                min="1"
+                step="1"
+              />
+              <p className="mt-1 text-xs opacity-60">
+                How many rooms of this type the hotel has
+              </p>
             </div>
             <div className="form-control">
               <label className="label">

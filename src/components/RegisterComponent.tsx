@@ -16,6 +16,10 @@ export default function RegisterComponent() {
   const registerHandler = (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
+    if (!passwordOk) {
+      setErrorMsg("Password does not meet all the rules below.");
+      return;
+    }
     // Password ကို console ထဲ မထုတ်တော့ဘူး / the password is no longer logged to the console
     const registerDto: RegisterDto = {
       username,
@@ -33,6 +37,16 @@ export default function RegisterComponent() {
         setErrorMsg(err.response?.data?.message ?? "Registration failed. Please try again.");
       });
   };
+
+  // Password rules (backend checks the same rules / backend မှာလည်း တူညီစွာ စစ်သည်)
+  const rules = [
+    { ok: password.length >= 8, text: "At least 8 characters" },
+    { ok: /[A-Z]/.test(password), text: "One uppercase letter (A-Z)" },
+    { ok: /[a-z]/.test(password), text: "One lowercase letter (a-z)" },
+    { ok: /\d/.test(password), text: "One number (0-9)" },
+    { ok: /[^A-Za-z0-9]/.test(password), text: "One special character (! @ # $ & ...)" },
+  ];
+  const passwordOk = rules.every((r) => r.ok);
 
   const labelClass = "mb-2 block text-sm font-medium text-base-content/70";
   const inputClass =
@@ -76,6 +90,13 @@ export default function RegisterComponent() {
               className={inputClass}
               required
             />
+            <ul className="mt-2 space-y-1 text-xs">
+              {rules.map((r) => (
+                <li key={r.text} className={r.ok ? "text-success" : "text-base-content/50"}>
+                  {r.ok ? "✓" : "○"} {r.text}
+                </li>
+              ))}
+            </ul>
           </div>
           <div>
             <label htmlFor="email" className={labelClass}>

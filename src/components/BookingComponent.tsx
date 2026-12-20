@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../service/ErrorUtil";
 import { useNavigate, useParams } from "react-router";
 import { useEffect, useState } from "react";
 import type { RoomDto } from "../model/room.dto";
@@ -30,6 +31,7 @@ useEffect(() => {
 
   const createBookingHandler = async (e) => {
     e.preventDefault();
+    setError(null);
 
     const bookingDto = {
       customerName: e.target.customerName.value,
@@ -40,7 +42,7 @@ useEffect(() => {
     };
 
     if (new Date(bookingDto.checkOutDate) <= new Date(bookingDto.checkInDate)) {
-      alert("Check-out date must be after check-in date");
+      setError("Check-out date must be after check-in date");
       return;
     }
 
@@ -68,7 +70,7 @@ useEffect(() => {
       navigator("/booking-history"); 
     } catch (err) {
       console.error("Error creating booking:", err.response ? err.response.data : err.message);
-      setError("Failed to create booking. Please check your input or try again later.");
+      setError(getErrorMessage(err, "Failed to create booking. Please check your input or try again later."));
     }
   };
 
@@ -80,6 +82,10 @@ useEffect(() => {
             <h2 className="card-title text-2xl font-bold mb-4 text-primary">
               Create a Booking
             </h2>
+            <p className="-mt-2 mb-2 text-sm opacity-70">
+              Fill in your details and dates. An E-Receipt is required: attach a photo or screenshot of your
+              payment or bank transfer so our staff can confirm your booking.
+            </p>
             <form onSubmit={createBookingHandler} className="space-y-4">
               <div className="form-control">
                 <label className="label">
@@ -132,14 +138,28 @@ useEffect(() => {
               </div>
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text font-semibold">E-Receipt</span>
+                  <span className="label-text font-semibold">E-Receipt (required)</span>
                 </label>
                 <input
                   type="file"
                   name="image"
+                  accept="image/*"
+                  required
                   className="file-input file-input-bordered w-full file-input-primary"
                 />
               </div>
+              {error && (
+                <div role="alert" className="alert alert-error alert-soft flex items-start gap-3 rounded-xl border border-error/40">
+                  <span className="mt-0.5 text-lg">⚠</span>
+                  <div className="flex-1">
+                    <p className="font-semibold">Booking could not be created</p>
+                    <p className="text-sm opacity-90">{error}</p>
+                  </div>
+                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => setError(null)}>
+                    ✕
+                  </button>
+                </div>
+              )}
               <div className="form-control mt-6">
                 <button
                   type="submit"
