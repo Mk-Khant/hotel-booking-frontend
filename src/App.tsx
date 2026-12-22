@@ -10,6 +10,7 @@ import CreateRoomComponents from "./components/CreateRoomComponents";
 import EditRoomComponents from "./components/EditRoomComponents";
 import BookingHistoryComponent from "./components/BookingHistoryComponent";
 import BookingComponent from "./components/BookingComponent";
+import ManageStaffComponent from "./components/ManageStaffComponent";
 
 export default function App() {
   const AuthenticationGuard = ({ children }) => {
@@ -32,6 +33,14 @@ export default function App() {
               element={
                 <AuthenticationGuard>
                   <CreateRoomComponents />
+                </AuthenticationGuard>
+              }
+            />
+            <Route
+              path="/admin-staff"
+              element={
+                <AuthenticationGuard>
+                  <ManageStaffComponent />
                 </AuthenticationGuard>
               }
             />

@@ -38,6 +38,11 @@ export default function NavBarComponent() {
           Manage Rooms
         </NavLink>
       )}
+      {beAdmin && (
+        <NavLink to="/admin-staff" className={linkClass} onClick={closeMenu}>
+          Receptionists
+        </NavLink>
+      )}
       {beLogin && (
         <NavLink to="/booking-history" className={linkClass} onClick={closeMenu}>
           Booking History
