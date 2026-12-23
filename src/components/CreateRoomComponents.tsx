@@ -84,7 +84,7 @@ export default function CreateRoomComponents() {
       <ConfirmDialog
         open={roomToDelete !== null}
         title="Delete this room?"
-        message={`"${roomToDelete?.roomName ?? ""}" and all of its bookings will be permanently deleted.`}
+        message={`"${roomToDelete?.roomName ?? ""}" will be permanently deleted. A room type with active bookings cannot be deleted. Its old bookings (rejected or checked out) are deleted together with it.`}
         confirmText="Delete room"
         tone="error"
         onCancel={() => setRoomToDelete(null)}
