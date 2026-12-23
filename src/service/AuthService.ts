@@ -1,7 +1,8 @@
+import { API_URL } from "../config";
 import axios from "axios";
 import type { RegisterDto } from "../model/register.dto";
 
-const AUTH_URL = "http://localhost:8080/api/auth";
+const AUTH_URL = `${API_URL}/api/auth`;
 
 export interface LoginResponse {
   token: string;

@@ -1,6 +1,7 @@
+import { API_URL } from "../config";
 import axios from "axios";
 
-const ROOM_BACKEND_URL = "http://localhost:8080/api/rooms";
+const ROOM_BACKEND_URL = `${API_URL}/api/rooms`;
 
 export const createRoomApiCall = (roomDto: FormData) =>
     axios.post(ROOM_BACKEND_URL, roomDto, { headers: { "Content-Type": "multipart/form-data" } });

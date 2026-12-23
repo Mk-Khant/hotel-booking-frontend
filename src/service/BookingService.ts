@@ -1,6 +1,7 @@
+import { API_URL } from "../config";
 import axios from "axios";
 
-const BOOKING_BACKEND_URL = "http://localhost:8080/api/bookings";
+const BOOKING_BACKEND_URL = `${API_URL}/api/bookings`;
 
 export const createBookingApiCall = (formData: FormData) =>
   axios.post(BOOKING_BACKEND_URL, formData, {
