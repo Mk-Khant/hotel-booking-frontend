@@ -6,6 +6,7 @@ export type RoomDto ={
     roomDescription:string;
     fees:number;
     totalRooms?:number;
+    maxGuests?:number;
     availableRooms?:number | null;
     imageBase64:string;
 }

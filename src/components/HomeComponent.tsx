@@ -21,8 +21,8 @@ export default function HomeComponent() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showRooms, setShowRooms] = useState<boolean>(false); // true after the guest presses Search
 
-  // Check-in / Check-out ရွေးရင် backend က ရက်အလိုက် အခန်းကျန်ကို ရှာပေးတယ် (Guests က ပုံစံပဲ)
-  // With both dates the backend searches availability per date range (Guests is still visual only)
+  // Check-in / Check-out ရွေးရင် backend က ရက်အလိုက် အခန်းကျန်ကို ရှာပေးတယ်၊ Guests နဲ့လည်း စစ်တယ်
+  // With both dates the backend searches availability per date range and filters by guests
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searchedDates, setSearchedDates] = useState<{ checkIn: string; checkOut: string } | null>(null);
   const today = new Date().toISOString().split("T")[0];
@@ -57,7 +57,7 @@ export default function HomeComponent() {
         return;
       }
       try {
-        const res = await getAvailableRoomsApiCall(checkIn, checkOut, searchQuery.trim());
+        const res = await getAvailableRoomsApiCall(checkIn, checkOut, searchQuery.trim(), Number(guests));
         setRoomDetails(res.data);
         setSearchedDates({ checkIn, checkOut });
       } catch (err) {

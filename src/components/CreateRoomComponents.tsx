@@ -11,12 +11,15 @@ export default function CreateRoomComponents() {
   const navigate = useNavigate();
   const [roomDetails, setRoomDetails] = useState<RoomDto[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // file input ကို ရှင်းဖို့ key ပြောင်းပြီး ပြန်ဆောက် (changing the key resets the file box)
+  const [fileInputKey, setFileInputKey] = useState(0);
   const [roomToDelete, setRoomToDelete] = useState<RoomDto | null>(null);
   const [formData, setFormData] = useState({
     roomName: "",
     roomDescription: "",
     fees: "",
     totalRooms: "10",
+    maxGuests: "2",
     image: null as File | null,
   });
 
@@ -52,6 +55,7 @@ export default function CreateRoomComponents() {
     data.append("roomDescription", formData.roomDescription);
     data.append("fees", formData.fees);
     data.append("totalRooms", formData.totalRooms);
+    data.append("maxGuests", formData.maxGuests);
     if (formData.image) {
       data.append("imageBase64", formData.image);
     }
@@ -64,8 +68,10 @@ export default function CreateRoomComponents() {
           roomDescription: "",
           fees: "",
           totalRooms: "10",
+          maxGuests: "2",
           image: null,
         });
+        setFileInputKey((k) => k + 1);
         getAllRoomsApiCall()
           .then((res) => setRoomDetails(res.data))
           .catch((err) => console.error(err));
@@ -176,9 +182,29 @@ export default function CreateRoomComponents() {
                 </div>
                 <div className="form-control">
                   <label className="label">
+                    <span className="label-text font-semibold">Max guests per room</span>
+                  </label>
+                  <input
+                    type="number"
+                    name="maxGuests"
+                    value={formData.maxGuests}
+                    onChange={handleInputChange}
+                    placeholder="e.g. 2"
+                    className="input input-bordered w-full focus:input-primary"
+                    required
+                    min="1"
+                    step="1"
+                  />
+                  <p className="mt-1 text-xs opacity-60">
+                    How many guests one room of this type can hold
+                  </p>
+                </div>
+                <div className="form-control">
+                  <label className="label">
                     <span className="label-text font-semibold">Image</span>
                   </label>
                   <input
+                    key={fileInputKey}
                     type="file"
                     name="image"
                     onChange={handleInputChange}
@@ -213,6 +239,7 @@ export default function CreateRoomComponents() {
                     <th>Room Description</th>
                     <th>Fees</th>
                     <th>Rooms</th>
+                    <th>Guests</th>
                     <th>Image</th>
                     <th>Action</th>
                   </tr>
@@ -226,6 +253,7 @@ export default function CreateRoomComponents() {
                         <td>{room.roomDescription}</td>
                         <td>{`$${room.fees}`}</td>
                         <td>{room.totalRooms}</td>
+                        <td>{room.maxGuests}</td>
                         <td>
                           {room.imageBase64 && (
                             <img
@@ -253,7 +281,7 @@ export default function CreateRoomComponents() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={7} className="text-center">
+                      <td colSpan={8} className="text-center">
                         No rooms available
                       </td>
                     </tr>

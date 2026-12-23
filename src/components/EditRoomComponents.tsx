@@ -13,6 +13,7 @@ export default function EditRoomComponents() {
     roomDescription: "",
     fees: "",
     totalRooms: "10",
+    maxGuests: "2",
     image: null as File | null,
   });
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +29,7 @@ export default function EditRoomComponents() {
             roomDescription: room.roomDescription || "",
             fees: room.fees ? String(room.fees) : "",
             totalRooms: room.totalRooms ? String(room.totalRooms) : "10",
+            maxGuests: room.maxGuests ? String(room.maxGuests) : "2",
             image: null,
           });
           setImagePreview(room.imageBase64 ? `data:image/jpeg;base64,${room.imageBase64}` : null);
@@ -70,6 +72,7 @@ export default function EditRoomComponents() {
     data.append("roomDescription", formData.roomDescription);
     data.append("fees", String(formData.fees));
     data.append("totalRooms", formData.totalRooms);
+    data.append("maxGuests", formData.maxGuests);
     if (formData.image) {
       data.append("imageBase64", formData.image); 
     }
@@ -152,6 +155,25 @@ export default function EditRoomComponents() {
               />
               <p className="mt-1 text-xs opacity-60">
                 How many rooms of this type the hotel has
+              </p>
+            </div>
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text font-semibold">Max guests per room</span>
+              </label>
+              <input
+                type="number"
+                name="maxGuests"
+                value={formData.maxGuests}
+                onChange={handleInputChange}
+                placeholder="e.g. 2"
+                className="input input-bordered w-full focus:input-primary"
+                required
+                min="1"
+                step="1"
+              />
+              <p className="mt-1 text-xs opacity-60">
+                How many guests one room of this type can hold
               </p>
             </div>
             <div className="form-control">

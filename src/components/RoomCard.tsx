@@ -40,6 +40,11 @@ export default function RoomCard({ room, onBook }: RoomCardProps) {
       </div>
       <div className="flex flex-col gap-3 p-6">
         <h3 className="font-display text-2xl font-semibold text-base-content">{room.roomName}</h3>
+        {room.maxGuests !== undefined && (
+          <p className="-mt-1 text-xs uppercase tracking-wider text-base-content/50">
+            Up to {room.maxGuests} {room.maxGuests === 1 ? "guest" : "guests"}
+          </p>
+        )}
         <p className="line-clamp-2 min-h-10 text-sm leading-relaxed text-base-content/60">
           {room.roomDescription}
         </p>
