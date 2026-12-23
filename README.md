@@ -1,69 +1,55 @@
-# React + TypeScript + Vite
+# Hotel Booking – Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript web app for a hotel booking system. Guests search rooms by date and guests, book with an E-Receipt and follow their booking status. Staff approve or reject bookings, and admins manage rooms and receptionists.
 
-Currently, two official plugins are available:
+**Backend repository:** https://github.com/Mk-Khant/hotel-booking-backend (Spring Boot + PostgreSQL)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## Expanding the ESLint configuration
+- Dark luxury theme (daisyUI custom theme)
+- Home page with an availability search (check-in, check-out, guests) and "N left" / "Sold out" badges
+- Login and register with a live password-rule checklist
+- Booking form with required E-Receipt upload and clear error messages
+- Booking history: guests see their own bookings; admin and receptionist see all and can Approve / Reject
+- Receipt preview in a large modal
+- Admin pages: create / edit / delete room types (number of rooms, max guests) and manage receptionists (create, disable, enable)
+- Role-aware navigation and buttons, confirmation dialogs instead of browser alerts
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Tech stack
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+React 19 · TypeScript · Vite 7 · Tailwind CSS 4 · daisyUI 5 · React Router · Axios · React Icons
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+## Run locally
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Requirements: Node.js 20+ and the [backend](https://github.com/Mk-Khant/hotel-booking-backend) running on `http://localhost:8080`.
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open the address printed in the terminal (usually `http://localhost:5173`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## How login works
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The app calls `POST /api/auth/login`, stores the JWT in `localStorage` and sends it as `Authorization: Bearer <token>` on every request (Axios interceptor). A `401` response logs the user out automatically.
+
+## Project structure
+
 ```
+src/
+  component/   pages and UI components (Home, Rooms, Booking, Admin ...)
+  service/     API calls (Axios) and error helpers
+  model/       TypeScript types
+```
+
+## Roadmap
+
+- [x] Dark UI, availability search, booking workflow
+- [x] Admin: rooms and receptionists
+- [ ] API URL from an environment variable (for deployment)
+- [ ] Online deployment
+
+## Author
+
+Min Khant Kyaw – [GitHub](https://github.com/Mk-Khant)
