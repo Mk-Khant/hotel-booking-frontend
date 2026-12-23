@@ -23,6 +23,17 @@ export default function RoomCard({ room, onBook }: RoomCardProps) {
             No photo yet
           </div>
         )}
+        {room.availableRooms !== undefined && room.availableRooms !== null && (
+          <span
+            className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur ${
+              room.availableRooms === 0
+                ? "bg-error/80 text-error-content"
+                : "bg-success/80 text-success-content"
+            }`}
+          >
+            {room.availableRooms === 0 ? "Sold out" : `${room.availableRooms} left`}
+          </span>
+        )}
         <span className="absolute right-3 top-3 rounded-full bg-base-100/80 px-3 py-1 text-xs font-medium text-primary backdrop-blur">
           ${room.fees} / night
         </span>
@@ -32,13 +43,17 @@ export default function RoomCard({ room, onBook }: RoomCardProps) {
         <p className="line-clamp-2 min-h-10 text-sm leading-relaxed text-base-content/60">
           {room.roomDescription}
         </p>
-        <button
-          type="button"
-          onClick={() => onBook(room.roomId)}
-          className="mt-2 inline-flex items-center gap-2 self-start text-sm font-medium text-primary transition-all group-hover:gap-3"
-        >
-          View &amp; book <LuArrowRight />
-        </button>
+        {room.availableRooms === 0 ? (
+          <p className="mt-2 text-sm text-base-content/50">Not available for the selected dates</p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onBook(room.roomId)}
+            className="mt-2 inline-flex items-center gap-2 self-start text-sm font-medium text-primary transition-all group-hover:gap-3"
+          >
+            View &amp; book <LuArrowRight />
+          </button>
+        )}
       </div>
     </article>
   );

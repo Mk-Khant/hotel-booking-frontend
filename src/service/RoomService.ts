@@ -23,3 +23,9 @@ export const deleteRoomApiCall = (roomId: string) =>
 
 export const searchRoomsByNameApiCall = (roomName: string) =>
     axios.get(`${ROOM_BACKEND_URL}/search?roomName=${encodeURIComponent(roomName)}`);
+
+// ရက်အလိုက် အခန်းကျန်ရှာ (checkIn / checkOut = yyyy-MM-dd)
+export const getAvailableRoomsApiCall = (checkIn: string, checkOut: string, roomName?: string) =>
+    axios.get(`${ROOM_BACKEND_URL}/available`, {
+        params: { checkIn, checkOut, ...(roomName ? { roomName } : {}) },
+    });

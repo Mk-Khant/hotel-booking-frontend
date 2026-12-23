@@ -3,7 +3,9 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { LuArrowRight, LuCarFront, LuSearch, LuSnowflake, LuWifi, LuWine } from "react-icons/lu";
 import type { RoomDto } from "../model/room.dto";
-import { getAllRoomsApiCall, searchRoomsByNameApiCall } from "../service/RoomService";
+import { getAllRoomsApiCall, getAvailableRoomsApiCall, searchRoomsByNameApiCall } from "../service/RoomService";
+import { getErrorMessage } from "../service/ErrorUtil";
+import ErrorBanner from "./ErrorBanner";
 import RoomCard from "./RoomCard";
 
 const services = [
@@ -19,8 +21,11 @@ export default function HomeComponent() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showRooms, setShowRooms] = useState<boolean>(false); // true after the guest presses Search
 
-  // Date နဲ့ guest field တွေက ပုံစံပဲ အရင်ပြထားတာ၊ Phase 4 (availability search) မှာ backend နဲ့ ချိတ်မယ်
-  // Dates and guests are visual only for now; Phase 4 (availability search) wires them to the backend
+  // Check-in / Check-out ရွေးရင် backend က ရက်အလိုက် အခန်းကျန်ကို ရှာပေးတယ် (Guests က ပုံစံပဲ)
+  // With both dates the backend searches availability per date range (Guests is still visual only)
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchedDates, setSearchedDates] = useState<{ checkIn: string; checkOut: string } | null>(null);
+  const today = new Date().toISOString().split("T")[0];
   const [checkIn, setCheckIn] = useState<string>("");
   const [checkOut, setCheckOut] = useState<string>("");
   const [guests, setGuests] = useState<string>("2");
@@ -39,6 +44,31 @@ export default function HomeComponent() {
   };
 
   const handleSearch = async () => {
+    setSearchError(null);
+
+    // ရက်ရွေးထားရင် availability search
+    if (checkIn || checkOut) {
+      if (!checkIn || !checkOut) {
+        setSearchError("Please choose both a check-in and a check-out date.");
+        return;
+      }
+      if (checkOut <= checkIn) {
+        setSearchError("Check-out date must be after check-in date.");
+        return;
+      }
+      try {
+        const res = await getAvailableRoomsApiCall(checkIn, checkOut, searchQuery.trim());
+        setRoomDetails(res.data);
+        setSearchedDates({ checkIn, checkOut });
+      } catch (err) {
+        setSearchError(getErrorMessage(err, "Could not check availability. Please try again."));
+        return;
+      }
+      setShowRooms(true);
+      return;
+    }
+
+    setSearchedDates(null);
     if (searchQuery.trim()) {
       try {
         const res = await searchRoomsByNameApiCall(searchQuery);
@@ -59,7 +89,9 @@ export default function HomeComponent() {
   };
 
   const bookingHandler = (roomId?: number) => {
-    navigate(`/booking/${roomId}`);
+    // ရက်ရွေးပြီးသားဆိုရင် booking form မှာ ရက်တွေ ကြိုဖြည့်ပေးမယ်
+    const dates = searchedDates ? `?checkIn=${searchedDates.checkIn}&checkOut=${searchedDates.checkOut}` : "";
+    navigate(`/booking/${roomId}${dates}`);
   };
 
   // Search မလုပ်ရသေးရင် room ၃ ခုပဲ "Featured" အဖြစ်ပြမယ်၊ Search လုပ်ရင် ရလဒ်အားလုံးပြမယ်
@@ -118,7 +150,13 @@ export default function HomeComponent() {
           </label>
           <label className={fieldBox}>
             <span className={fieldLabel}>Check-in</span>
-            <input type="date" className={fieldInput} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+            <input
+              type="date"
+              className={fieldInput}
+              value={checkIn}
+              min={today}
+              onChange={(e) => setCheckIn(e.target.value)}
+            />
           </label>
           <label className={fieldBox}>
             <span className={fieldLabel}>Check-out</span>
@@ -144,6 +182,11 @@ export default function HomeComponent() {
             <LuSearch size={18} /> Search
           </button>
         </form>
+        {searchError && (
+          <div className="mt-4">
+            <ErrorBanner message={searchError} onClose={() => setSearchError(null)} />
+          </div>
+        )}
       </div>
 
       {/* Rooms */}
@@ -156,6 +199,11 @@ export default function HomeComponent() {
             <h2 className="mt-3 font-display text-4xl font-semibold md:text-5xl">
               {showRooms ? "Available rooms" : "Rooms & suites"}
             </h2>
+            {showRooms && searchedDates && (
+              <p className="mt-2 text-sm text-base-content/60">
+                {searchedDates.checkIn} → {searchedDates.checkOut}
+              </p>
+            )}
           </div>
           <Link to="/rooms" className="inline-flex items-center gap-2 text-sm text-primary hover:gap-3 transition-all">
             View all rooms <LuArrowRight />

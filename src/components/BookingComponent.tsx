@@ -1,5 +1,5 @@
 import { getErrorMessage } from "../service/ErrorUtil";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
 import type { RoomDto } from "../model/room.dto";
 import { getAllRoomsApiCall } from "../service/RoomService";
@@ -8,6 +8,10 @@ import { createBookingApiCall } from "../service/BookingService";
 export default function BookingComponent() {
   const navigator = useNavigate();
   const { roomId } = useParams<string>();
+  // Home ကနေ ရက်ရွေးလာရင် ?checkIn=...&checkOut=... နဲ့ ကြိုဖြည့်ပေးမယ်
+  const [searchParams] = useSearchParams();
+  const presetCheckIn = searchParams.get("checkIn") ?? "";
+  const presetCheckOut = searchParams.get("checkOut") ?? "";
   const [selectedRoom, setSelectedRoom] = useState<RoomDto | null>(null);
   const [roomDetails, setRoomDetails] = useState<RoomDto[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -120,6 +124,7 @@ useEffect(() => {
                   <input
                     type="date"
                     name="checkInDate"
+                    defaultValue={presetCheckIn}
                     className="input input-bordered w-full focus:input-primary"
                     required
                   />
@@ -131,6 +136,7 @@ useEffect(() => {
                   <input
                     type="date"
                     name="checkOutDate"
+                    defaultValue={presetCheckOut}
                     className="input input-bordered w-full focus:input-primary"
                     required
                   />
