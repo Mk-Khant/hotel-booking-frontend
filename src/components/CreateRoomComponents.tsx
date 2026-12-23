@@ -11,7 +11,7 @@ export default function CreateRoomComponents() {
   const navigate = useNavigate();
   const [roomDetails, setRoomDetails] = useState<RoomDto[]>([]);
   const [error, setError] = useState<string | null>(null);
-  // file input ကို ရှင်းဖို့ key ပြောင်းပြီး ပြန်ဆောက် (changing the key resets the file box)
+  // changing the key resets the file box
   const [fileInputKey, setFileInputKey] = useState(0);
   const [roomToDelete, setRoomToDelete] = useState<RoomDto | null>(null);
   const [formData, setFormData] = useState({

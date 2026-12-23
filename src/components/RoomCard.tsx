@@ -6,8 +6,6 @@ type RoomCardProps = {
   onBook: (roomId?: number) => void;
 };
 
-// Home နဲ့ Rooms စာမျက်နှာ နှစ်ခုလုံးမှာ သုံးတဲ့ room card တစ်ခုတည်း
-// One room card shared by the Home and Rooms pages
 export default function RoomCard({ room, onBook }: RoomCardProps) {
   return (
     <article className="group overflow-hidden rounded-2xl border border-white/10 bg-base-200 transition duration-300 hover:-translate-y-1 hover:border-primary/40">

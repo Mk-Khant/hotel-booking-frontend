@@ -5,7 +5,6 @@ type Props = {
   title: string;
   message: string;
   confirmText?: string;
-  // warning = အဝါ (reject), error = အနီ (delete)
   tone?: "warning" | "error" | "primary";
   onConfirm: () => void;
   onCancel: () => void;
@@ -17,8 +16,6 @@ const toneClass = {
   primary: "btn-primary",
 };
 
-// browser ရဲ့ confirm() အစား theme နဲ့ကိုက်တဲ့ dialog
-// A themed replacement for window.confirm()
 export default function ConfirmDialog({
   open,
   title,

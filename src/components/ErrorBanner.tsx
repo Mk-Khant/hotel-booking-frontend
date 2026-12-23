@@ -4,8 +4,6 @@ type Props = {
   onClose: () => void;
 };
 
-// အနီရောင် error banner (alert() အစား)
-// A red in-page error banner instead of alert()
 export default function ErrorBanner({ message, title, onClose }: Props) {
   if (!message) return null;
   return (

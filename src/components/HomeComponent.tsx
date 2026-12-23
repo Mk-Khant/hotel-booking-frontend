@@ -19,9 +19,8 @@ export default function HomeComponent() {
   const navigate = useNavigate();
   const [roomDetails, setRoomDetails] = useState<RoomDto[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [showRooms, setShowRooms] = useState<boolean>(false); // true after the guest presses Search
+  const [showRooms, setShowRooms] = useState<boolean>(false);
 
-  // Check-in / Check-out ရွေးရင် backend က ရက်အလိုက် အခန်းကျန်ကို ရှာပေးတယ်၊ Guests နဲ့လည်း စစ်တယ်
   // With both dates the backend searches availability per date range and filters by guests
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searchedDates, setSearchedDates] = useState<{ checkIn: string; checkOut: string } | null>(null);
@@ -46,7 +45,6 @@ export default function HomeComponent() {
   const handleSearch = async () => {
     setSearchError(null);
 
-    // ရက်ရွေးထားရင် availability search
     if (checkIn || checkOut) {
       if (!checkIn || !checkOut) {
         setSearchError("Please choose both a check-in and a check-out date.");
@@ -89,13 +87,10 @@ export default function HomeComponent() {
   };
 
   const bookingHandler = (roomId?: number) => {
-    // ရက်ရွေးပြီးသားဆိုရင် booking form မှာ ရက်တွေ ကြိုဖြည့်ပေးမယ်
     const dates = searchedDates ? `?checkIn=${searchedDates.checkIn}&checkOut=${searchedDates.checkOut}` : "";
     navigate(`/booking/${roomId}${dates}`);
   };
 
-  // Search မလုပ်ရသေးရင် room ၃ ခုပဲ "Featured" အဖြစ်ပြမယ်၊ Search လုပ်ရင် ရလဒ်အားလုံးပြမယ်
-  // Before a search show 3 featured rooms; after a search show every match
   const visibleRooms = showRooms ? roomDetails : roomDetails.slice(0, 3);
 
   const fieldLabel = "text-[11px] font-medium uppercase tracking-[0.18em] text-base-content/50";

@@ -26,7 +26,7 @@ export default function App() {
         <NavBarComponent />
         <div className="flex-1">
           <Routes>
-            <Route path="/" element={<HomeComponent />} /> {/* Removed AuthenticationGuard */}
+            <Route path="/" element={<HomeComponent />} />
             <Route path="/rooms" element={<RoomComponent />} />
             <Route
               path="/admin-room"

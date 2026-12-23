@@ -20,7 +20,6 @@ export default function RegisterComponent() {
       setErrorMsg("Password does not meet all the rules below.");
       return;
     }
-    // Password ကို console ထဲ မထုတ်တော့ဘူး / the password is no longer logged to the console
     const registerDto: RegisterDto = {
       username,
       password,
@@ -38,7 +37,7 @@ export default function RegisterComponent() {
       });
   };
 
-  // Password rules (backend checks the same rules / backend မှာလည်း တူညီစွာ စစ်သည်)
+  // Password rules (backend checks the same rules)
   const rules = [
     { ok: password.length >= 8, text: "At least 8 characters" },
     { ok: /[A-Z]/.test(password), text: "One uppercase letter (A-Z)" },

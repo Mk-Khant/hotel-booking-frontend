@@ -24,7 +24,6 @@ export default function NavBarComponent() {
 
   const closeMenu = () => setOpen(false);
 
-  // Desktop နဲ့ mobile မီနူး နှစ်ခုလုံးမှာ သုံးတဲ့ link စာရင်း
   const links = (
     <>
       <NavLink to="/" end className={linkClass} onClick={closeMenu}>

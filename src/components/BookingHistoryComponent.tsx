@@ -8,7 +8,6 @@ import { deleteBookingApiCall, getAllBookingsApiCall, updateBookingStatusApiCall
 
 export default function BookingHistoryComponent() {
   const [bookingDetails, setBookingDetails] = useState<BookingDto[]>([]);
-  // E-Receipt ကို ပုံကြီးနဲ့ကြည့်ဖို့ (the receipt shown in the big preview window)
   const [preview, setPreview] = useState<BookingDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{
@@ -19,7 +18,6 @@ export default function BookingHistoryComponent() {
     run: () => void;
   } | null>(null);
 
-  // ADMIN နဲ့ RECEPTIONIST က Approve လုပ်ခွင့်ရှိ၊ ADMIN ပဲ Delete လုပ်ခွင့်ရှိ
   // ADMIN and RECEPTIONIST may approve; only ADMIN may delete
   const canApprove = isAdmin() || isReceptionist();
   const canDelete = isAdmin();
@@ -37,7 +35,6 @@ export default function BookingHistoryComponent() {
     loadBookings();
   }, []);
 
-  // Esc နှိပ်ရင် ပိတ် (close the preview with Esc)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPreview(null);
@@ -46,14 +43,12 @@ export default function BookingHistoryComponent() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // ပုံကို tab အသစ်မှာ အရွယ်အစားအပြည့် ဖွင့် (open the image full size in a new tab)
   const openFullSize = (base64: string) => {
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const url = URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
     window.open(url, "_blank");
   };
 
-  // APPROVED ဒါမှမဟုတ် REJECTED ပေး (staff decides: APPROVED or REJECTED)
   const decide = (id: number, status: "APPROVED" | "REJECTED") => {
     setError(null);
     updateBookingStatusApiCall(String(id), status)
@@ -75,7 +70,6 @@ export default function BookingHistoryComponent() {
       });
   };
 
-  // Reject / Delete မလုပ်ခင် မေးမယ့် dialog (themed confirm dialog)
   const askReject = (id?: number) => {
     if (id === undefined) return;
     setConfirm({

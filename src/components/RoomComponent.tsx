@@ -9,7 +9,7 @@ import RoomCard from "./RoomCard";
 export default function RoomComponent() {
   const navigate = useNavigate();
   const [roomDetails, setRoomDetails] = useState<RoomDto[]>([]);
-  const [searchQuery, setSearchQuery] = useState<string>(""); // Room name search query
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   useEffect(() => {
     fetchRooms();

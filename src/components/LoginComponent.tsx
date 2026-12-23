@@ -16,7 +16,6 @@ export default function LoginComponent() {
     setError("");
     login(username, password)
       .then((res) => {
-        // res.data = { token, tokenType, username, roles }
         saveLogin(res.data);
         navigator("/");
         window.location.reload();

@@ -8,7 +8,6 @@ import { createBookingApiCall } from "../service/BookingService";
 export default function BookingComponent() {
   const navigator = useNavigate();
   const { roomId } = useParams<string>();
-  // Home ကနေ ရက်ရွေးလာရင် ?checkIn=...&checkOut=... နဲ့ ကြိုဖြည့်ပေးမယ်
   const [searchParams] = useSearchParams();
   const presetCheckIn = searchParams.get("checkIn") ?? "";
   const presetCheckOut = searchParams.get("checkOut") ?? "";

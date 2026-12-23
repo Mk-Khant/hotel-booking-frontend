@@ -25,7 +25,6 @@ export default function ManageStaffComponent() {
     if (isAdmin()) loadStaff();
   }, []);
 
-  // Password rule (backend မှာလည်း တူညီစွာ စစ်သည်)
   const rules = [
     { ok: form.password.length >= 8, text: "At least 8 characters" },
     { ok: /[A-Z]/.test(form.password), text: "One uppercase letter (A-Z)" },
