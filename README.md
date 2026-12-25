@@ -1,8 +1,23 @@
-# Hotel Booking – Frontend
+# Hotel Management Web App – Frontend
 
 React + TypeScript web app for a hotel booking system. Guests search rooms by date and guests, book with an E-Receipt and follow their booking status. Staff approve or reject bookings, and admins manage rooms and receptionists.
 
-**Backend repository:** https://github.com/Mk-Khant/hotel-booking-backend (Spring Boot + PostgreSQL)
+**Backend repository:** https://github.com/Mk-Khant/hotel-management-web-app-backend (Spring Boot + PostgreSQL)
+
+## Live demo
+
+- **App:** https://hotel-management-web-app-frontend.onrender.com
+- **API:** https://hotel-management-web-app-backend.onrender.com
+
+> Hosted on Render's free tier. The backend sleeps after 15 minutes without traffic, so the **first request can take 1-2 minutes** while it wakes up. The free database may be reset, so demo data is not permanent.
+
+Shared demo accounts (public, so please do not enter personal data):
+
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `admin@123` | ADMIN |
+| `reception` | `reception@123` | RECEPTIONIST |
+| `mary` | `mary@123` | GUEST |
 
 ## Features
 
@@ -21,7 +36,7 @@ React 19 · TypeScript · Vite 7 · Tailwind CSS 4 · daisyUI 5 · React Router 
 
 ## Run locally
 
-Requirements: Node.js 20+ and the [backend](https://github.com/Mk-Khant/hotel-booking-backend) running on `http://localhost:8080`.
+Requirements: Node.js 20+ and the [backend](https://github.com/Mk-Khant/hotel-management-web-app-backend) running on `http://localhost:8080`.
 
 ```bash
 npm install
