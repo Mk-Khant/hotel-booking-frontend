@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import FooterComponent from "./components/FooterComponent";
 import NavBarComponent from "./components/NavBarComponent";
@@ -13,7 +14,7 @@ import BookingComponent from "./components/BookingComponent";
 import ManageStaffComponent from "./components/ManageStaffComponent";
 
 export default function App() {
-  const AuthenticationGuard = ({ children }) => {
+  const AuthenticationGuard = ({ children }: { children: ReactNode }) => {
     if (!isLoggedIn()) {
       return <LoginComponent />;
     }

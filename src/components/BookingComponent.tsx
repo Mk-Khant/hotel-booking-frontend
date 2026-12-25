@@ -1,9 +1,17 @@
 import { getErrorMessage } from "../service/ErrorUtil";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { RoomDto } from "../model/room.dto";
 import { getAllRoomsApiCall } from "../service/RoomService";
 import { createBookingApiCall } from "../service/BookingService";
+
+type BookingFormElement = HTMLFormElement & {
+  customerName: HTMLInputElement;
+  roomName: HTMLInputElement;
+  checkInDate: HTMLInputElement;
+  checkOutDate: HTMLInputElement;
+  image: HTMLInputElement;
+};
 
 export default function BookingComponent() {
   const navigator = useNavigate();
@@ -12,7 +20,6 @@ export default function BookingComponent() {
   const presetCheckIn = searchParams.get("checkIn") ?? "";
   const presetCheckOut = searchParams.get("checkOut") ?? "";
   const [selectedRoom, setSelectedRoom] = useState<RoomDto | null>(null);
-  const [roomDetails, setRoomDetails] = useState<RoomDto[]>([]);
   const [error, setError] = useState<string | null>(null);
 
 useEffect(() => {
@@ -20,8 +27,7 @@ useEffect(() => {
     getAllRoomsApiCall()
       .then((res) => {
         console.log("Room Details in Booking:", res.data);
-        setRoomDetails(res.data);
-        const room = res.data.find((room) => String(room.roomId) === String(roomId));
+        const room = res.data.find((room: RoomDto) => String(room.roomId) === String(roomId));
         console.log("Selected Room:", room);
         setSelectedRoom(room || null);
       })
@@ -32,16 +38,17 @@ useEffect(() => {
       });
   }, [roomId]);
 
-  const createBookingHandler = async (e) => {
+  const createBookingHandler = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget as BookingFormElement;
     setError(null);
 
     const bookingDto = {
-      customerName: e.target.customerName.value,
-      roomName: e.target.roomName.value,
-      checkInDate: e.target.checkInDate.value,
-      checkOutDate: e.target.checkOutDate.value,
-      imageBase64: e.target.image.files[0],
+      customerName: form.customerName.value,
+      roomName: form.roomName.value,
+      checkInDate: form.checkInDate.value,
+      checkOutDate: form.checkOutDate.value,
+      imageBase64: form.image.files?.[0],
     };
 
     if (new Date(bookingDto.checkOutDate) <= new Date(bookingDto.checkInDate)) {
@@ -69,10 +76,10 @@ useEffect(() => {
     try {
       const response = await createBookingApiCall(formData);
       console.log("Booking created successfully:", response.data);
-      e.target.reset();
+      form.reset();
       navigator("/booking-history"); 
     } catch (err) {
-      console.error("Error creating booking:", err.response ? err.response.data : err.message);
+      console.error("Error creating booking:", err);
       setError(getErrorMessage(err, "Failed to create booking. Please check your input or try again later."));
     }
   };
